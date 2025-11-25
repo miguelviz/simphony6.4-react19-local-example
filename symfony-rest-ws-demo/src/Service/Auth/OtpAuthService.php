@@ -60,10 +60,10 @@ final class OtpAuthService
         $this->logger->info('OTP generated for user', [
             'userId'     => $user->getId(),
             'expiresAt'  => $expiresAt->format(DATE_ATOM),
-            'otp'        => $otp, // sigue logueado solo para debug
+            'otp'        => $otp, // Logged for debug purposes
         ]);
 
-        // 👉 Devolvemos el OTP para que el controlador decida qué hacer
+        // Return the OTP so the controller can decide how to handle it (e.g., expose it in dev mode).
         return $otp;
     }
 

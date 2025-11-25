@@ -25,7 +25,7 @@ export function RequestOtpForm() {
     try {
       await api.requestOtp(account);
       setSuccessMsg(
-        'OTP solicitado. Revisa el canal configurado (para la práctica: revisa logs o respuesta).'
+        'OTP requested. Please check your email or configured channel.'
       );
     } catch (err: any) {
       setErrorMsg(err.message ?? 'Error al solicitar OTP');

@@ -31,7 +31,7 @@ final class AuthController extends AbstractController
             'message' => 'Se ha generado un código OTP para tu cuenta (simulado).',
         ];
 
-        // 👉 Solo en entorno de desarrollo lo exponemos al cliente
+        // In the development environment, expose the OTP to the client for debugging purposes.
         if ($this->getParameter('kernel.environment') === 'dev') {
             $payload['debugOtp'] = $otp;
         }
@@ -105,7 +105,11 @@ final class AuthController extends AbstractController
     }
 
     /**
-     * Helper pequeño para parsear JSON y lanzar error 400 si viene roto.
+     * Helper to parse JSON body and throw 400 error if invalid.
+     *
+     * @param Request $request
+     * @return array
+     * @throws BadRequestHttpException
      */
     private function getJsonBody(Request $request): array
     {

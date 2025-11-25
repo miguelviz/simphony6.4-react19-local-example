@@ -26,7 +26,6 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
 
     public function onKernelException(ExceptionEvent $event): void
     {
-        // 1) Si estamos en dev -> no tocamos nada, dejamos que Symfony muestre el error completo
         if ($this->environment === 'dev') {
             return;
         }
@@ -34,17 +33,14 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
         $request   = $event->getRequest();
         $throwable = $event->getThrowable();
 
-        // 2) No interceptamos las preflight OPTIONS (ya las maneja CORS)
         if ($request->isMethod('OPTIONS')) {
             return;
         }
 
-        // 3) Sólo API (/api/*). Si no, no nos metemos.
         if (!str_starts_with($request->getPathInfo(), '/api')) {
             return;
         }
 
-        // 4) Si es una HttpException "controlada" (por ej. que lances en tu servicio)
         if ($throwable instanceof HttpExceptionInterface) {
             $statusCode = $throwable->getStatusCode();
             $message    = $throwable->getMessage() ?: 'Ha ocurrido un error.';
@@ -58,7 +54,6 @@ final class ApiExceptionSubscriber implements EventSubscriberInterface
             return;
         }
 
-        // 5) Para cualquier otro error inesperado:
         $this->logger->error('Unexpected error in API request', [
             'exception' => $throwable,
         ]);

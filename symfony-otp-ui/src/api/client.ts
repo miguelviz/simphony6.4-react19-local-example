@@ -8,7 +8,7 @@ async function request(
 
   const res = await fetch(url, {
     ...options,
-    credentials: 'include', // importante para que la cookie de sesión viaje
+    credentials: 'include', // Important: ensures session cookies are sent
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),
@@ -17,14 +17,14 @@ async function request(
 
   let data: any = null;
   try {
-    // Algunos endpoints devuelven 204 sin body
+    // Handle endpoints that return 204 No Content
     data = await res.json();
   } catch {
     data = null;
   }
 
   if (!res.ok) {
-    // Aquí respetamos el protocolo HTTP y solo devolvemos message si viene
+    // Respect HTTP protocol and return error message if available
     const message =
       data?.message || `Request failed with status ${res.status}`;
     throw new Error(message);

@@ -14,9 +14,7 @@ class CorsSubscriber implements EventSubscriberInterface
     public static function getSubscribedEvents(): array
     {
         return [
-            // Se ejecuta MUY temprano para poder responder los preflight
             KernelEvents::REQUEST  => ['onKernelRequest', 255],
-            // Se ejecuta después del controlador para añadir headers CORS
             KernelEvents::RESPONSE => ['onKernelResponse', 0],
         ];
     }
@@ -25,19 +23,15 @@ class CorsSubscriber implements EventSubscriberInterface
     {
         $request = $event->getRequest();
 
-        // Solo nos interesan las rutas de API
         if (!$this->isApiRequest($request)) {
             return;
         }
-
-        // Preflight CORS
         if ($request->isMethod('OPTIONS')) {
             $response = new Response();
             $response->setStatusCode(Response::HTTP_NO_CONTENT);
 
             $this->addCorsHeaders($response, $request);
 
-            // Muy importante: devolvemos respuesta aquí
             $event->setResponse($response);
         }
     }
@@ -62,13 +56,14 @@ class CorsSubscriber implements EventSubscriberInterface
     private function addCorsHeaders(Response $response, Request $request): void
     {
         $origin = $request->headers->get('Origin');
+        $allowedOrigin = $_ENV['CORS_ALLOW_ORIGIN'] ?? null;
+        if (!$allowedOrigin) {
+            return; // no agregamos cabeceras CORS
+        }
 
-        // Aquí puedes endurecer la validación si quieres
-        if ($origin === 'http://localhost:5173') {
+        if ($origin === $allowedOrigin) {
             $response->headers->set('Access-Control-Allow-Origin', $origin);
-            $response->headers->set('Vary', 'Origin'); // para caches
-
-            // Si quieres cookies / Authorization
+            $response->headers->set('Vary', 'Origin');
             $response->headers->set('Access-Control-Allow-Credentials', 'true');
 
             $response->headers->set(
